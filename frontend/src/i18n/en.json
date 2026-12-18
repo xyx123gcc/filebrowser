@@ -179,7 +179,9 @@
     "skip": "Skip",
     "forbiddenError": "Forbidden Error",
     "currentPassword": "Your password",
-    "currentPasswordMessage": "Enter your password to validate this action."
+    "currentPasswordMessage": "Enter your password to validate this action.",
+    "deleteMessageSingleTrash": "Are you sure you wish to move this file/folder to the trash?",
+    "deleteMessageMultipleTrash": "Are you sure you wish to move {count} file(s) to the trash?"
   },
   "search": {
     "images": "Images",
@@ -283,7 +285,10 @@
     "userUpdated": "User updated!",
     "username": "Username",
     "users": "Users",
-    "currentPassword": "Your Current Password"
+    "currentPassword": "Your Current Password",
+    "trash": "Trash",
+    "trashRetentionDays": "Trash retention (days)",
+    "trashRetentionHelp": "Number of days items stay in the trash before being permanently deleted. Set to 0 to keep them until manually purged."
   },
   "sidebar": {
     "diskUsed": "{used} of {total} used",
@@ -297,7 +302,8 @@
     "preview": "Preview",
     "settings": "Settings",
     "signup": "Signup",
-    "siteSettings": "Site Settings"
+    "siteSettings": "Site Settings",
+    "trash": "Trash"
   },
   "success": {
     "linkCopied": "Link copied!"
@@ -308,5 +314,36 @@
     "minutes": "Minutes",
     "seconds": "Seconds",
     "unit": "Time Unit"
+  },
+  "trash": {
+    "title": "Trash",
+    "restore": "Restore",
+    "restoreSelected": "Restore selected",
+    "purge": "Delete forever",
+    "purgeSelected": "Delete selected forever",
+    "empty": "Empty trash",
+    "refresh": "Refresh",
+    "showAllUsers": "Show all users",
+    "selectAll": "Select all",
+    "retentionHint": "Items are kept for {days} day(s) before being permanently deleted.",
+    "name": "Name",
+    "originalPath": "Original path",
+    "owner": "Owner",
+    "size": "Size",
+    "deletedAt": "Deleted",
+    "expiresAt": "Expires",
+    "neverExpires": "Never",
+    "emptyTrash": "Trash is empty",
+    "confirmTitle": "Delete forever?",
+    "confirmPurgeOne": "\"{name}\" will be permanently deleted and cannot be recovered.",
+    "confirmPurgeSelected": "{count} item(s) will be permanently deleted and cannot be recovered.",
+    "confirmEmptyTitle": "Empty trash?",
+    "confirmEmpty": "All items in the trash will be permanently deleted and cannot be recovered.",
+    "confirmEmptyAll": "All items in the trash of all users will be permanently deleted and cannot be recovered.",
+    "restoredCount": "{count} item(s) restored.",
+    "purgedCount": "{count} item(s) permanently deleted.",
+    "skippedCount": "{count} item(s) skipped because a file with the same name exists.",
+    "failedCount": "{count} item(s) could not be restored.",
+    "emptied": "Trash emptied."
   }
 }

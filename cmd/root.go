@@ -30,6 +30,7 @@ import (
 	"github.com/filebrowser/filebrowser/v2/img"
 	"github.com/filebrowser/filebrowser/v2/settings"
 	"github.com/filebrowser/filebrowser/v2/storage"
+	"github.com/filebrowser/filebrowser/v2/trash"
 	"github.com/filebrowser/filebrowser/v2/users"
 )
 
@@ -113,6 +114,8 @@ func addServerFlags(flags *pflag.FlagSet) {
 	flags.Bool("disableTypeDetectionByHeader", false, "disables type detection by reading file headers")
 	flags.Bool("disableImageResolutionCalc", false, "disables image resolution calculation by reading image files")
 	flags.Bool("followExternalSymlinks", false, "follow symlinks whose target is outside the user scope (unsafe)")
+	flags.Bool("disableTrash", false, "disable the trash and permanently delete files instead")
+	flags.String("trashPath", "", "directory where deleted files are kept (default: 'trash' next to the database)")
 }
 
 var rootCmd = &cobra.Command{
@@ -203,6 +206,34 @@ user created with the credentials from options "username" and "password".`,
 		}
 		server.Root = root
 
+		if !server.DisableTrash {
+			if server.TrashPath == "" {
+				dbPath, dbErr := filepath.Abs(v.GetString("database"))
+				if dbErr != nil {
+					return dbErr
+				}
+				server.TrashPath = filepath.Join(filepath.Dir(dbPath), "trash")
+			}
+
+			trashAbs, terr := filepath.Abs(server.TrashPath)
+			if terr != nil {
+				return terr
+			}
+			server.TrashPath = trashAbs
+
+			if trashAbs == server.Root {
+				return errors.New("trashPath must not be the same as the root directory")
+			}
+
+			if terr := os.MkdirAll(trashAbs, 0700); terr != nil {
+				return fmt.Errorf("can't create trash directory %s: %w", trashAbs, terr)
+			}
+
+			if rel, rerr := filepath.Rel(server.Root, trashAbs); rerr == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+				log.Printf("WARNING: trash directory %s is inside the served root; it is hidden from the file API automatically", trashAbs)
+			}
+		}
+
 		adr := server.Address + ":" + server.Port
 
 		var listener net.Listener
@@ -249,6 +280,10 @@ user created with the credentials from options "username" and "password".`,
 
 		defer listener.Close()
 
+		if !server.DisableTrash && server.TrashPath != "" {
+			go runTrashJanitor(trash.NewService(server.TrashPath, st.Storage.Trash))
+		}
+
 		log.Println("Listening on", listener.Addr().String())
 		srv := &http.Server{
 			Handler:           handler,
@@ -284,6 +319,24 @@ user created with the credentials from options "username" and "password".`,
 
 		return nil
 	}, storeOptions{allowsNoDatabase: true}),
+}
+
+func runTrashJanitor(svc *trash.Service) {
+	purge := func() {
+		count, err := svc.PurgeExpired(time.Now())
+		if err != nil {
+			log.Printf("WARNING: trash cleanup failed: %v", err)
+		}
+		if count > 0 {
+			log.Printf("Trash: purged %d expired item(s)", count)
+		}
+	}
+	purge()
+	ticker := time.NewTicker(time.Hour)
+	defer ticker.Stop()
+	for range ticker.C {
+		purge()
+	}
 }
 
 func getServerSettings(v *viper.Viper, st *storage.Storage) (*settings.Server, error) {
@@ -362,6 +415,14 @@ func getServerSettings(v *viper.Viper, st *storage.Storage) (*settings.Server, e
 
 	if v.IsSet("followExternalSymlinks") {
 		server.FollowExternalSymlinks = v.GetBool("followExternalSymlinks")
+	}
+
+	if v.IsSet("disableTrash") {
+		server.DisableTrash = v.GetBool("disableTrash")
+	}
+
+	if v.IsSet("trashPath") {
+		server.TrashPath = v.GetString("trashPath")
 	}
 
 	if isAddrSet && isSocketSet {
@@ -456,6 +517,7 @@ func quickSetup(v *viper.Viper, s *storage.Storage) error {
 		Commands: nil,
 		Shell:    nil,
 		Rules:    nil,
+		Trash:    &settings.TrashSettings{RetentionDays: settings.DefaultTrashRetentionDays},
 	}
 
 	var err error
@@ -490,6 +552,8 @@ func quickSetup(v *viper.Viper, s *storage.Storage) error {
 		TypeDetectionByHeader:  !v.GetBool("disableTypeDetectionByHeader"),
 		ImageResolutionCal:     !v.GetBool("disableImageResolutionCalc"),
 		FollowExternalSymlinks: v.GetBool("followExternalSymlinks"),
+		DisableTrash:           v.GetBool("disableTrash"),
+		TrashPath:              v.GetString("trashPath"),
 	}
 
 	err = s.Settings.SaveServer(ser)

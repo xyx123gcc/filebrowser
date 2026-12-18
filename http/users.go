@@ -123,9 +123,16 @@ var userDeleteHandler = withSelfOrAdmin(func(_ http.ResponseWriter, r *http.Requ
 		}
 	}
 
-	err := d.store.Users.Delete(d.raw.(uint))
+	userID := d.raw.(uint)
+	err := d.store.Users.Delete(userID)
 	if err != nil {
 		return errToStatus(err), err
+	}
+
+	if d.trashEnabled() {
+		if terr := d.trash.Empty(userID); terr != nil {
+			log.Printf("WARNING: failed to empty trash for deleted user %d: %v", userID, terr)
+		}
 	}
 
 	return http.StatusOK, nil

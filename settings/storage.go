@@ -58,6 +58,13 @@ func (s *Storage) Get() (*Settings, error) {
 		set.DirMode = DefaultDirMode
 	}
 
+	if set.Trash == nil {
+		set.Trash = &TrashSettings{RetentionDays: DefaultTrashRetentionDays}
+	}
+	if set.Trash.RetentionDays < 0 {
+		set.Trash.RetentionDays = 0
+	}
+
 	return set, nil
 }
 
@@ -107,6 +114,13 @@ func (s *Storage) Save(set *Settings) error {
 		if _, ok := set.Commands["after_"+event]; !ok {
 			set.Commands["after_"+event] = []string{}
 		}
+	}
+
+	if set.Trash == nil {
+		set.Trash = &TrashSettings{RetentionDays: DefaultTrashRetentionDays}
+	}
+	if set.Trash.RetentionDays < 0 {
+		set.Trash.RetentionDays = 0
 	}
 
 	err := s.back.Save(set)

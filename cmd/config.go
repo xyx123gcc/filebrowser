@@ -230,6 +230,12 @@ func printSettings(ser *settings.Server, set *settings.Settings, auther auth.Aut
 	fmt.Fprintf(w, "\tResize Preview:\t%t\n", ser.ResizePreview)
 	fmt.Fprintf(w, "\tType Detection by Header:\t%t\n", ser.TypeDetectionByHeader)
 	fmt.Fprintf(w, "\tFollow External Symlinks:\t%t\n", ser.FollowExternalSymlinks)
+	fmt.Fprintf(w, "\tTrash Disabled:\t%t\n", ser.DisableTrash)
+	fmt.Fprintf(w, "\tTrash Path:\t%s\n", ser.TrashPath)
+
+	if set.Trash != nil {
+		fmt.Fprintf(w, "\tTrash Retention Days:\t%d\n", set.Trash.RetentionDays)
+	}
 
 	fmt.Fprintln(w, "\nTUS:")
 	fmt.Fprintf(w, "\tChunk size:\t%d\n", set.Tus.ChunkSize)
@@ -316,6 +322,10 @@ func getSettings(flags *pflag.FlagSet, set *settings.Settings, ser *settings.Ser
 			ser.ImageResolutionCal = !ser.ImageResolutionCal
 		case "followExternalSymlinks":
 			ser.FollowExternalSymlinks, err = flags.GetBool(flag.Name)
+		case "disableTrash":
+			ser.DisableTrash, err = flags.GetBool(flag.Name)
+		case "trashPath":
+			ser.TrashPath, err = flags.GetString(flag.Name)
 
 		// Settings flags from [addConfigFlags]
 		case "signup":

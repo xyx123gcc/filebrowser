@@ -16,6 +16,17 @@
         <span>{{ $t("sidebar.myFiles") }}</span>
       </button>
 
+      <button
+        v-if="user.perm.delete || user.perm.admin"
+        class="action"
+        @click="toTrash"
+        :aria-label="$t('sidebar.trash')"
+        :title="$t('sidebar.trash')"
+      >
+        <i class="material-icons">restore_from_trash</i>
+        <span>{{ $t("sidebar.trash") }}</span>
+      </button>
+
       <div v-if="user.perm.create">
         <button
           @click="showHover('newDir')"
@@ -190,6 +201,10 @@ export default {
     },
     toRoot() {
       this.$router.push({ path: "/files" });
+      this.closeHovers();
+    },
+    toTrash() {
+      this.$router.push({ path: "/trash" });
       this.closeHovers();
     },
     toAccountSettings() {

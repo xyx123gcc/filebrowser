@@ -15,6 +15,7 @@ const DefaultLogoutPage = "/login"
 const DefaultMinimumPasswordLength = 12
 const DefaultFileMode = 0640
 const DefaultDirMode = 0750
+const DefaultTrashRetentionDays = 30
 
 // AuthMethod describes an authentication method.
 type AuthMethod string
@@ -38,6 +39,14 @@ type Settings struct {
 	FileMode              fs.FileMode         `json:"fileMode"`
 	DirMode               fs.FileMode         `json:"dirMode"`
 	HideDotfiles          bool                `json:"hideDotfiles"`
+	Trash                 *TrashSettings      `json:"trash,omitempty"`
+}
+
+// TrashSettings configures the trash behavior.
+type TrashSettings struct {
+	// RetentionDays is the number of days an item stays in the trash before it
+	// is purged automatically. Zero keeps items until they are purged manually.
+	RetentionDays int `json:"retentionDays"`
 }
 
 // GetRules implements rules.Provider.
@@ -63,11 +72,19 @@ type Server struct {
 	AuthHook               string `json:"authHook"`
 	TokenExpirationTime    string `json:"tokenExpirationTime"`
 	FollowExternalSymlinks bool   `json:"followExternalSymlinks"`
+	DisableTrash           bool   `json:"disableTrash"`
+	TrashPath              string `json:"trashPath"`
 
 	// CaseInsensitiveFs is detected from Root at startup rather than
 	// configured, and tells the rule checker to match paths case-insensitively.
 	// It is never persisted.
 	CaseInsensitiveFs bool `json:"-"`
+
+	// TrashVirtualPath is the path of the trash directory relative to Root, in
+	// the form "/dir", when the trash lives inside the served root. It is
+	// computed at startup and never persisted. Empty when the trash is outside
+	// the root or disabled.
+	TrashVirtualPath string `json:"-"`
 }
 
 // Clean cleans any variables that might need cleaning.

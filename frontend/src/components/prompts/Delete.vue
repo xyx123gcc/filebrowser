@@ -2,10 +2,23 @@
   <div class="card floating">
     <div class="card-content">
       <p v-if="!this.isListing || selectedCount === 1">
-        {{ $t("prompts.deleteMessageSingle") }}
+        {{
+          $t(
+            trashEnabled
+              ? "prompts.deleteMessageSingleTrash"
+              : "prompts.deleteMessageSingle"
+          )
+        }}
       </p>
       <p v-else>
-        {{ $t("prompts.deleteMessageMultiple", { count: selectedCount }) }}
+        {{
+          $t(
+            trashEnabled
+              ? "prompts.deleteMessageMultipleTrash"
+              : "prompts.deleteMessageMultiple",
+            { count: selectedCount }
+          )
+        }}
       </p>
     </div>
     <div class="card-action">
@@ -38,6 +51,7 @@ import { files as api } from "@/api";
 import buttons from "@/utils/buttons";
 import { useFileStore } from "@/stores/file";
 import { useLayoutStore } from "@/stores/layout";
+import { trashEnabled } from "@/utils/constants";
 
 export default {
   name: "delete",
@@ -51,6 +65,7 @@ export default {
     ]),
     ...mapState(useLayoutStore, ["currentPrompt"]),
     ...mapWritableState(useFileStore, ["reload", "preselect"]),
+    trashEnabled: () => trashEnabled,
   },
   methods: {
     ...mapActions(useLayoutStore, ["closeHovers"]),

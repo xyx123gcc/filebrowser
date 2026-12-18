@@ -119,7 +119,21 @@ func resourceDeleteHandler(fileCache FileCache) handleFunc {
 		}
 
 		err = d.RunHook(func() error {
-			return d.user.Fs.RemoveAll(r.URL.Path)
+			if !d.trashEnabled() {
+				return d.user.Fs.RemoveAll(r.URL.Path)
+			}
+
+			retention := 0
+			if d.settings.Trash != nil {
+				retention = d.settings.Trash.RetentionDays
+			}
+
+			_, terr := d.trash.Move(d.user, r.URL.Path, d.settings.FileMode, d.settings.DirMode, retention, d.server.FollowExternalSymlinks)
+			if errors.Is(terr, os.ErrNotExist) {
+				// A before_delete hook may have moved the file away already.
+				return nil
+			}
+			return terr
 		}, "delete", r.URL.Path, "", d.user)
 
 		if err != nil {

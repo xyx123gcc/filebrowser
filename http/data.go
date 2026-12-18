@@ -5,6 +5,7 @@ import (
 	"net/http"
 	gopath "path"
 	"strconv"
+	"strings"
 
 	"github.com/tomasen/realip"
 
@@ -12,6 +13,7 @@ import (
 	"github.com/filebrowser/filebrowser/v2/runner"
 	"github.com/filebrowser/filebrowser/v2/settings"
 	"github.com/filebrowser/filebrowser/v2/storage"
+	"github.com/filebrowser/filebrowser/v2/trash"
 	"github.com/filebrowser/filebrowser/v2/users"
 )
 
@@ -22,6 +24,7 @@ type data struct {
 	settings *settings.Settings
 	server   *settings.Server
 	store    *storage.Storage
+	trash    *trash.Service
 	user     *users.User
 	raw      interface{}
 
@@ -47,6 +50,10 @@ func (d *data) Check(path string) bool {
 // it must not stop a user from operating on a tree that contains one.
 func (d *data) CheckRules(path string) bool {
 	path = d.rulePath(path)
+
+	if d.isTrashVirtualPath(path) {
+		return false
+	}
 
 	allow := true
 	for _, rule := range d.settings.Rules {
@@ -84,6 +91,21 @@ func (d *data) rulePath(path string) string {
 	return path
 }
 
+// trashEnabled reports whether deleted files should be moved to the trash.
+func (d *data) trashEnabled() bool {
+	return d.trash != nil && d.trash.Enabled() && !d.server.DisableTrash
+}
+
+// isTrashVirtualPath reports whether p points at the trash directory or
+// something inside it, when that directory lives inside the served root.
+func (d *data) isTrashVirtualPath(p string) bool {
+	if d.server.TrashVirtualPath == "" {
+		return false
+	}
+	p = slashClean(p)
+	return p == d.server.TrashVirtualPath || strings.HasPrefix(p, d.server.TrashVirtualPath+"/")
+}
+
 func handle(fn handleFunc, prefix string, store *storage.Storage, server *settings.Server) http.Handler {
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		for k, v := range globalHeaders {
@@ -99,6 +121,7 @@ func handle(fn handleFunc, prefix string, store *storage.Storage, server *settin
 		status, err := fn(w, r, &data{
 			Runner:   &runner.Runner{Enabled: server.EnableExec, Settings: settings},
 			store:    store,
+			trash:    trash.NewService(server.TrashPath, store.Trash),
 			settings: settings,
 			server:   server,
 		})

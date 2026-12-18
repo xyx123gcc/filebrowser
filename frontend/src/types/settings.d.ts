@@ -11,6 +11,7 @@ interface ISettings {
   tus: SettingsTus;
   shell: string[];
   commands: SettingsCommand;
+  trash: SettingsTrash;
 }
 
 interface SettingsDefaults {
@@ -52,6 +53,10 @@ interface SettingsCommand {
   before_rename?: string[];
   before_save?: string[];
   before_upload?: string[];
+}
+
+interface SettingsTrash {
+  retentionDays: number;
 }
 
 interface SettingsUnit {

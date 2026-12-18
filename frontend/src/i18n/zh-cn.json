@@ -179,7 +179,9 @@
     "skip": "跳过",
     "forbiddenError": "权限错误",
     "currentPassword": "当前密码",
-    "currentPasswordMessage": "请输入当前密码以验证操作"
+    "currentPasswordMessage": "请输入当前密码以验证操作",
+    "deleteMessageSingleTrash": "确定要将此文件/文件夹移入回收站吗？",
+    "deleteMessageMultipleTrash": "确定要将 {count} 个文件移入回收站吗？"
   },
   "search": {
     "images": "图像",
@@ -283,7 +285,10 @@
     "userUpdated": "用户信息已更新！",
     "username": "用户名",
     "users": "用户",
-    "currentPassword": "当前密码"
+    "currentPassword": "当前密码",
+    "trash": "回收站",
+    "trashRetentionDays": "回收站保留天数",
+    "trashRetentionHelp": "文件在回收站中保留的天数，到期后自动永久删除；设为 0 表示不自动清理。"
   },
   "sidebar": {
     "diskUsed": "已使用 {used} / 总容量 {total}",
@@ -297,7 +302,8 @@
     "preview": "预览",
     "settings": "设置",
     "signup": "注册",
-    "siteSettings": "站点设置"
+    "siteSettings": "站点设置",
+    "trash": "回收站"
   },
   "success": {
     "linkCopied": "链接已复制！"
@@ -308,5 +314,36 @@
     "minutes": "分钟",
     "seconds": "秒",
     "unit": "时间单位"
+  },
+  "trash": {
+    "title": "回收站",
+    "restore": "恢复",
+    "restoreSelected": "恢复所选",
+    "purge": "永久删除",
+    "purgeSelected": "永久删除所选",
+    "empty": "清空回收站",
+    "refresh": "刷新",
+    "showAllUsers": "查看所有用户",
+    "selectAll": "全选",
+    "retentionHint": "回收站中的文件保留 {days} 天后自动永久删除。",
+    "name": "名称",
+    "originalPath": "原位置",
+    "owner": "所属用户",
+    "size": "大小",
+    "deletedAt": "删除时间",
+    "expiresAt": "到期时间",
+    "neverExpires": "永不过期",
+    "emptyTrash": "回收站是空的",
+    "confirmTitle": "永久删除？",
+    "confirmPurgeOne": "“{name}”将被永久删除且无法恢复。",
+    "confirmPurgeSelected": "所选 {count} 个文件将被永久删除且无法恢复。",
+    "confirmEmptyTitle": "清空回收站？",
+    "confirmEmpty": "回收站中的所有文件将被永久删除且无法恢复。",
+    "confirmEmptyAll": "所有用户回收站中的文件将被永久删除且无法恢复。",
+    "restoredCount": "已恢复 {count} 个文件。",
+    "purgedCount": "已永久删除 {count} 个文件。",
+    "skippedCount": "有 {count} 个文件因重名被跳过。",
+    "failedCount": "有 {count} 个文件恢复失败。",
+    "emptied": "回收站已清空。"
   }
 }

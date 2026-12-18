@@ -124,6 +124,22 @@
             />
           </p>
 
+          <h3>{{ t("settings.trash") }}</h3>
+
+          <p class="small">{{ t("settings.trashRetentionHelp") }}</p>
+
+          <p>
+            <label for="trash-retentionDays">{{
+              t("settings.trashRetentionDays")
+            }}</label>
+            <vue-number-input
+              controls
+              v-model.number="settings.trash.retentionDays"
+              id="trash-retentionDays"
+              :min="0"
+            />
+          </p>
+
           <h3>{{ t("settings.tusUploads") }}</h3>
 
           <p class="small">{{ t("settings.tusUploadsHelp") }}</p>
@@ -419,7 +435,11 @@ onMounted(async () => {
   try {
     layoutStore.loading = true;
     const original: ISettings = await api.get();
-    const newSettings: ISettings = { ...original, commands: {} };
+    const newSettings: ISettings = {
+      ...original,
+      trash: original.trash ?? { retentionDays: 30 },
+      commands: {},
+    };
 
     const keys = Object.keys(original.commands) as Array<keyof SettingsCommand>;
     for (const key of keys) {

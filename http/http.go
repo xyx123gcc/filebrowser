@@ -1,8 +1,11 @@
 package fbhttp
 
 import (
+	"errors"
 	"io/fs"
 	"net/http"
+	"path/filepath"
+	"strings"
 
 	"github.com/gorilla/mux"
 	"github.com/spf13/afero"
@@ -28,6 +31,31 @@ func NewHandler(
 ) (http.Handler, error) {
 	server.Clean()
 	server.CaseInsensitiveFs = files.CaseInsensitive(afero.NewOsFs(), server.Root)
+	server.TrashVirtualPath = ""
+
+	if server.TrashPath != "" {
+		trashAbs, err := filepath.Abs(server.TrashPath)
+		if err != nil {
+			return nil, err
+		}
+		server.TrashPath = trashAbs
+
+		rootAbs, err := filepath.Abs(server.Root)
+		if err != nil {
+			return nil, err
+		}
+
+		rel, err := filepath.Rel(rootAbs, trashAbs)
+		if err != nil {
+			return nil, err
+		}
+		if rel == "." {
+			return nil, errors.New("trashPath must not be the root directory")
+		}
+		if rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+			server.TrashVirtualPath = "/" + filepath.ToSlash(rel)
+		}
+	}
 
 	r := mux.NewRouter()
 	r.Use(func(next http.Handler) http.Handler {
@@ -66,6 +94,12 @@ func NewHandler(
 	api.PathPrefix("/resources").Handler(monkey(resourcePostHandler(fileCache), "/api/resources")).Methods("POST")
 	api.PathPrefix("/resources").Handler(monkey(resourcePutHandler, "/api/resources")).Methods("PUT")
 	api.PathPrefix("/resources").Handler(monkey(resourcePatchHandler(fileCache), "/api/resources")).Methods("PATCH")
+
+	api.Handle("/trash", monkey(trashListHandler, "")).Methods("GET")
+	api.Handle("/trash/restore", monkey(trashRestoreHandler, "")).Methods("POST")
+	api.Handle("/trash/purge", monkey(trashPurgeHandler, "")).Methods("POST")
+	api.Handle("/trash/empty", monkey(trashEmptyHandler, "")).Methods("POST")
+	api.Handle("/trash/{id}", monkey(trashDeleteHandler, "")).Methods("DELETE")
 
 	api.PathPrefix("/tus").Handler(monkey(tusPostHandler(uploadCache), "/api/tus")).Methods("POST")
 	api.PathPrefix("/tus").Handler(monkey(tusHeadHandler(uploadCache), "/api/tus")).Methods("HEAD", "GET")
